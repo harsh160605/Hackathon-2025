@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { signup } from '../services/api';
-import { FiUser, FiMail, FiLock, FiMapPin, FiUserPlus } from 'react-icons/fi';
+import { FiUser, FiMail, FiLock, FiMapPin, FiUserPlus, FiActivity } from 'react-icons/fi';
 
 const SKILL_OPTIONS = ['medical', 'teaching', 'logistics', 'cooking', 'counseling', 'driving', 'construction', 'tech', 'translation', 'first-aid'];
 const CITIES = ['Pune', 'Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Nagpur', 'Hyderabad', 'Kolkata'];
@@ -33,20 +33,13 @@ const Signup = () => {
     setLoading(true);
     try {
       const cityCoords = {
-        Pune: { lat: 18.5204, lng: 73.8567 },
-        Mumbai: { lat: 19.0760, lng: 72.8777 },
-        Delhi: { lat: 28.7041, lng: 77.1025 },
-        Bangalore: { lat: 12.9716, lng: 77.5946 },
-        Chennai: { lat: 13.0827, lng: 80.2707 },
-        Nagpur: { lat: 21.1458, lng: 79.0882 },
-        Hyderabad: { lat: 17.3850, lng: 78.4867 },
-        Kolkata: { lat: 22.5726, lng: 88.3639 }
+        Pune: { lat: 18.5204, lng: 73.8567 }, Mumbai: { lat: 19.0760, lng: 72.8777 },
+        Delhi: { lat: 28.7041, lng: 77.1025 }, Bangalore: { lat: 12.9716, lng: 77.5946 },
+        Chennai: { lat: 13.0827, lng: 80.2707 }, Nagpur: { lat: 21.1458, lng: 79.0882 },
+        Hyderabad: { lat: 17.3850, lng: 78.4867 }, Kolkata: { lat: 22.5726, lng: 88.3639 }
       };
 
-      const data = {
-        ...form,
-        location: { ...cityCoords[form.city], city: form.city }
-      };
+      const data = { ...form, location: { ...cityCoords[form.city], city: form.city } };
       delete data.city;
 
       const res = await signup(data);
@@ -61,118 +54,133 @@ const Signup = () => {
   };
 
   return (
-    <div style={{
-      minHeight: 'calc(100vh - 64px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '2rem'
-    }}>
-      <div className="glass-card animate-slide-up" style={{ width: '100%', maxWidth: '520px' }}>
-        <h2 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '0.5rem', textAlign: 'center' }}>
-          Create Account
+    <div className="min-h-[calc(100vh-64px)] bg-slate-950 flex flex-col justify-center py-12 px-6 lg:px-8 relative overflow-hidden font-sans">
+      <div className="absolute top-0 right-0 w-[600px] h-96 bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+      <div className="w-[90%] max-w-2xl mx-auto relative z-10 animate-slide-up text-center">
+        <div className="flex justify-center mb-6">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-500 shadow-[0_0_30px_rgba(6,182,212,0.5)] flex items-center justify-center">
+             <FiActivity className="text-white text-3xl animate-pulse" />
+          </div>
+        </div>
+        <h2 className="text-center text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-2">
+          Join the Network
         </h2>
-        <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '2rem', fontSize: '0.9rem' }}>
-          Join the volunteer revolution
+        <p className="text-center text-slate-400 font-medium">
+          Create an account to deploy or assist in active missions.
         </p>
+      </div>
 
-        {error && (
-          <div style={{
-            background: 'rgba(239,68,68,0.1)',
-            border: '1px solid rgba(239,68,68,0.3)',
-            borderRadius: '10px',
-            padding: '0.75rem 1rem',
-            color: '#f87171',
-            fontSize: '0.85rem',
-            marginBottom: '1rem'
-          }}>{error}</div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-            <div>
-              <label><FiUser style={{ marginRight: '0.375rem' }} />Full Name</label>
-              <input className="input-field" placeholder="John Doe" value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-            </div>
-            <div>
-              <label><FiMail style={{ marginRight: '0.375rem' }} />Email</label>
-              <input type="email" className="input-field" placeholder="john@example.com" value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-            <div>
-              <label><FiLock style={{ marginRight: '0.375rem' }} />Password</label>
-              <input type="password" className="input-field" placeholder="••••••••" value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={6} />
-            </div>
-            <div>
-              <label>Role</label>
-              <select className="input-field" value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                <option value="volunteer">Volunteer</option>
-                <option value="ngo">NGO Admin</option>
-              </select>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-            <div>
-              <label><FiMapPin style={{ marginRight: '0.375rem' }} />City</label>
-              <select className="input-field" value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}>
-                {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-            <div>
-              <label>Availability</label>
-              <select className="input-field" value={form.availability}
-                onChange={(e) => setForm({ ...form, availability: e.target.value })}>
-                <option value="full-time">Full-time</option>
-                <option value="part-time">Part-time</option>
-                <option value="weekends">Weekends</option>
-              </select>
-            </div>
-          </div>
-
-          {form.role === 'volunteer' && (
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label>Skills (select all that apply)</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
-                {SKILL_OPTIONS.map(skill => (
-                  <button
-                    key={skill}
-                    type="button"
-                    onClick={() => toggleSkill(skill)}
-                    style={{
-                      padding: '0.375rem 0.75rem',
-                      borderRadius: '999px',
-                      fontSize: '0.8rem',
-                      fontWeight: 600,
-                      border: form.skills.includes(skill) ? '1.5px solid var(--primary)' : '1.5px solid var(--border)',
-                      background: form.skills.includes(skill) ? 'rgba(99,102,241,0.15)' : 'transparent',
-                      color: form.skills.includes(skill) ? 'var(--primary-light)' : 'var(--text-muted)',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s'
-                    }}
-                  >
-                    {skill}
-                  </button>
-                ))}
-              </div>
+      <div className="mt-8 w-[90%] max-w-2xl mx-auto relative z-10 animate-fade-in" style={{ animationDelay: '0.1s' }}>
+        <div className="bg-slate-900/60 backdrop-blur-xl py-8 px-6 shadow-2xl border border-white/10 rounded-3xl w-full">
+          {error && (
+            <div className="mb-6 bg-rose-500/10 border border-rose-500/20 text-rose-400 px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></div> {error}
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center' }} disabled={loading}>
-            <FiUserPlus /> {loading ? 'Creating...' : 'Create Account'}
-          </button>
-        </form>
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+                  <FiUser className="text-cyan-400" /> Full Name
+                </label>
+                <input type="text" required placeholder="John Doe"
+                  className="block w-full px-4 py-3 bg-slate-950/50 border border-slate-700 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-medium"
+                  value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+                  <FiMail className="text-cyan-400" /> Email Address
+                </label>
+                <input type="email" required placeholder="john@example.com"
+                  className="block w-full px-4 py-3 bg-slate-950/50 border border-slate-700 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-medium"
+                  value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </div>
+            </div>
 
-        <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-          Already have an account? <Link to="/login" style={{ color: 'var(--primary-light)', textDecoration: 'none', fontWeight: 600 }}>Sign In</Link>
-        </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+                  <FiLock className="text-cyan-400" /> Password
+                </label>
+                <input type="password" required placeholder="••••••••" minLength={6}
+                  className="block w-full px-4 py-3 bg-slate-950/50 border border-slate-700 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-medium"
+                  value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Clearance Status (Role)</label>
+                <select className="block w-full px-4 py-3 bg-slate-950/50 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none"
+                  value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                  <option value="volunteer">Volunteer Operative</option>
+                  <option value="ngo">NGO Command (Admin)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+                  <FiMapPin className="text-cyan-400" /> Base City
+                </label>
+                <select className="block w-full px-4 py-3 bg-slate-950/50 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none"
+                  value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+                  {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Mission Availability</label>
+                <select className="block w-full px-4 py-3 bg-slate-950/50 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none"
+                  value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })}>
+                  <option value="full-time">Full-time Ready</option>
+                  <option value="part-time">Part-time Availability</option>
+                  <option value="weekends">Weekends Only</option>
+                </select>
+              </div>
+            </div>
+
+            {form.role === 'volunteer' && (
+              <div>
+                <label className="block text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider">Spec-Ops Skills (Select all that apply)</label>
+                <div className="flex flex-wrap gap-2.5">
+                  {SKILL_OPTIONS.map(skill => {
+                    const isSelected = form.skills.includes(skill);
+                    return (
+                      <button key={skill} type="button" onClick={() => toggleSkill(skill)}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wider transition-all border ${isSelected ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]' : 'bg-slate-950/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300'}`}>
+                        {isSelected && '✓ '} {skill.toUpperCase()}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="pt-2">
+              <button type="submit" disabled={loading}
+                className="w-full flex justify-center items-center gap-2 py-4 px-4 border border-transparent rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] text-sm font-black text-white bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 focus:outline-none transition-all transform hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed uppercase tracking-widest">
+                {loading ? (
+                  <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Generating License...</>
+                ) : (
+                  <><FiUserPlus className="text-lg" /> Authorize Account</>
+                )}
+              </button>
+            </div>
+          </form>
+
+          <div className="mt-8 pt-6 border-t border-white/5">
+            <p className="text-center text-sm text-slate-400">
+              Already possess clearance?{' '}
+              <Link to="/login" className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400 hover:to-white transition-colors">
+                Sign In
+              </Link>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getTasks, createTask, createNGO, getNGOs, matchTask, assignTask, getNGODashboard } from '../services/api';
-import { FiPlus, FiUsers, FiTarget, FiTrendingUp, FiCheck, FiZap } from 'react-icons/fi';
+import { FiPlus, FiUsers, FiTarget, FiTrendingUp, FiCheck, FiZap, FiMapPin, FiClock, FiX } from 'react-icons/fi';
 
 const SKILL_OPTIONS = ['medical', 'teaching', 'logistics', 'cooking', 'counseling', 'driving', 'construction', 'tech', 'translation', 'first-aid'];
 
@@ -105,44 +105,57 @@ const NGODashboard = () => {
     }
   };
 
-  if (loading) return <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading...</div>;
+  const urgencyConfig = {
+    low: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30' },
+    medium: { bg: 'bg-amber-500/20', text: 'text-amber-400', border: 'border-amber-500/30' },
+    high: { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' },
+    critical: { bg: 'bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse ring-2 ring-rose-500/20' }
+  };
+
+  if (loading) return (
+    <div className="min-h-[calc(100vh-64px)] bg-slate-950 flex flex-col items-center justify-center">
+      <div className="w-12 h-12 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mb-4"></div>
+      <p className="text-slate-400 font-medium">Authenticating credentials...</p>
+    </div>
+  );
 
   // NGO Creation Form
   if (showCreateNGO) {
     return (
-      <div style={{ padding: '2rem', maxWidth: '600px', margin: '0 auto' }}>
-        <div className="glass-card animate-slide-up">
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '1.5rem' }}>🏢 Create Your NGO</h2>
-          <form onSubmit={handleCreateNGO}>
-            <div style={{ marginBottom: '1rem' }}>
-              <label>NGO Name</label>
-              <input className="input-field" value={ngoForm.name}
-                onChange={(e) => setNgoForm({ ...ngoForm, name: e.target.value })} required />
+      <div className="min-h-[calc(100vh-64px)] bg-slate-950 flex items-center justify-center p-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-[100px]"></div>
+        <div className="w-full max-w-lg bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative z-10 animate-slide-up">
+          <h2 className="text-3xl font-extrabold mb-8 text-white">Create Your NGO Hub</h2>
+          <form onSubmit={handleCreateNGO} className="space-y-5">
+            <div>
+              <label className="block text-sm font-bold text-slate-400 mb-2">Organization Name</label>
+              <input className="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-medium" 
+                value={ngoForm.name} onChange={(e) => setNgoForm({ ...ngoForm, name: e.target.value })} required placeholder="E.g. Red Cross Society" />
             </div>
-            <div style={{ marginBottom: '1rem' }}>
-              <label>Description</label>
-              <textarea className="input-field" rows={3} value={ngoForm.description}
-                onChange={(e) => setNgoForm({ ...ngoForm, description: e.target.value })} required />
+            <div>
+              <label className="block text-sm font-bold text-slate-400 mb-2">Mission Statement</label>
+              <textarea className="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all resize-none font-medium" 
+                rows={3} value={ngoForm.description} onChange={(e) => setNgoForm({ ...ngoForm, description: e.target.value })} required placeholder="Describe your NGO's primary focus..." />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+            <div className="grid grid-cols-2 gap-5">
               <div>
-                <label>Category</label>
-                <select className="input-field" value={ngoForm.category}
-                  onChange={(e) => setNgoForm({ ...ngoForm, category: e.target.value })}>
+                <label className="block text-sm font-bold text-slate-400 mb-2">Sector</label>
+                <select className="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none" 
+                  value={ngoForm.category} onChange={(e) => setNgoForm({ ...ngoForm, category: e.target.value })}>
                   {['education', 'healthcare', 'disaster-relief', 'environment', 'community', 'other'].map(c =>
-                    <option key={c} value={c}>{c}</option>)}
+                    <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1).replace('-', ' ')}</option>)}
                 </select>
               </div>
               <div>
-                <label>City</label>
-                <select className="input-field" value={ngoForm.city}
-                  onChange={(e) => setNgoForm({ ...ngoForm, city: e.target.value })}>
+                <label className="block text-sm font-bold text-slate-400 mb-2">Base City</label>
+                <select className="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none" 
+                  value={ngoForm.city} onChange={(e) => setNgoForm({ ...ngoForm, city: e.target.value })}>
                   {Object.keys(cityCoords).map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
             </div>
-            <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', justifyContent: 'center' }}>
-              Create NGO
+            <button type="submit" className="w-full py-4 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 font-bold text-white shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] hover:-translate-y-1 transition-all mt-4 text-lg">
+              Establish Headquarter
             </button>
           </form>
         </div>
@@ -151,192 +164,242 @@ const NGODashboard = () => {
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      <div className="animate-fade-in" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '0.25rem' }}>
-            {ngo?.name} Dashboard
-          </h1>
-          <p style={{ color: 'var(--text-muted)' }}>Manage tasks and volunteers</p>
-        </div>
-        <button onClick={() => setShowCreateTask(!showCreateTask)} className="btn btn-primary">
-          <FiPlus /> Create Task
-        </button>
-      </div>
+    <div className="min-h-[calc(100vh-64px)] bg-slate-950 text-slate-100 font-sans pt-16 pb-12 px-6 lg:px-8 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-[800px] h-96 bg-cyan-900/10 blur-[120px] pointer-events-none"></div>
 
-      {/* Stats */}
-      <div className="dashboard-grid" style={{ marginBottom: '2rem' }}>
-        <div className="stat-card animate-fade-in">
-          <div className="icon" style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}><FiTarget /></div>
+      <div className="max-w-7xl mx-auto relative z-10">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12 animate-slide-up">
           <div>
-            <div className="value">{stats?.totalTasks || 0}</div>
-            <div className="label">Total Tasks</div>
+            <h1 className="text-3xl md:text-5xl font-extrabold mb-2 tracking-tight">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">{ngo?.name}</span> Command
+            </h1>
+            <p className="text-slate-400 text-lg">Oversee active missions, task deployments, and volunteer personnel.</p>
           </div>
-        </div>
-        <div className="stat-card animate-fade-in">
-          <div className="icon" style={{ background: 'rgba(6,182,212,0.15)', color: '#22d3ee' }}><FiTrendingUp /></div>
-          <div>
-            <div className="value">{stats?.openTasks || 0}</div>
-            <div className="label">Open Tasks</div>
-          </div>
-        </div>
-        <div className="stat-card animate-fade-in">
-          <div className="icon" style={{ background: 'rgba(16,185,129,0.15)', color: '#34d399' }}><FiCheck /></div>
-          <div>
-            <div className="value">{stats?.completedTasks || 0}</div>
-            <div className="label">Completed</div>
-          </div>
-        </div>
-        <div className="stat-card animate-fade-in">
-          <div className="icon" style={{ background: 'rgba(245,158,11,0.15)', color: '#fbbf24' }}><FiUsers /></div>
-          <div>
-            <div className="value">{stats?.memberCount || 0}</div>
-            <div className="label">Members</div>
-          </div>
-        </div>
-      </div>
+          <button onClick={() => setShowCreateTask(!showCreateTask)} className="px-6 py-3 rounded-xl bg-cyan-600 text-white font-bold flex items-center gap-2 hover:bg-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all">
+            {showCreateTask ? <><FiX /> Close Planner</> : <><FiPlus /> New Mission Task</>}
+          </button>
+        </header>
 
-      {/* Create Task Form */}
-      {showCreateTask && (
-        <div className="glass-card animate-slide-up" style={{ marginBottom: '2rem' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem' }}>📋 New Task</h3>
-          <form onSubmit={handleCreateTask}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-              <div>
-                <label>Title</label>
-                <input className="input-field" value={taskForm.title}
-                  onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} required />
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          {[
+            { icon: <FiTarget />, val: stats?.totalTasks || 0, label: 'Total Operations', color: 'indigo' },
+            { icon: <FiTrendingUp />, val: stats?.openTasks || 0, label: 'Active Missions', color: 'cyan' },
+            { icon: <FiCheck />, val: stats?.completedTasks || 0, label: 'Successful', color: 'emerald' },
+            { icon: <FiUsers />, val: stats?.memberCount || 0, label: 'Personnel deployed', color: 'amber' }
+          ].map((stat, i) => (
+            <div key={i} className="bg-slate-900/60 backdrop-blur-xl border border-white/5 rounded-2xl p-6 flex flex-col justify-between hover:border-cyan-500/30 hover:shadow-2xl transition-all animate-slide-up relative overflow-hidden" style={{ animationDelay: `${i * 0.1}s` }}>
+              <div className={`absolute top-0 right-0 w-24 h-24 bg-${stat.color}-500/10 rounded-full blur-[20px] -mr-10 -mt-10`}></div>
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl mb-4 bg-${stat.color}-500/20 text-${stat.color}-400 relative z-10`}>
+                {stat.icon}
               </div>
-              <div>
-                <label>Urgency</label>
-                <select className="input-field" value={taskForm.urgency}
-                  onChange={(e) => setTaskForm({ ...taskForm, urgency: e.target.value })}>
-                  {['low', 'medium', 'high', 'critical'].map(u =>
-                    <option key={u} value={u}>{u.charAt(0).toUpperCase() + u.slice(1)}</option>)}
-                </select>
+              <div className="relative z-10">
+                <div className="text-4xl font-black text-white mb-1">{stat.val}</div>
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest">{stat.label}</div>
               </div>
             </div>
-            <div style={{ marginBottom: '1rem' }}>
-              <label>Description</label>
-              <textarea className="input-field" rows={2} value={taskForm.description}
-                onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })} required />
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-              <div>
-                <label>City</label>
-                <select className="input-field" value={taskForm.city}
-                  onChange={(e) => setTaskForm({ ...taskForm, city: e.target.value })}>
-                  {Object.keys(cityCoords).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label>Deadline</label>
-                <input type="date" className="input-field" value={taskForm.deadline}
-                  onChange={(e) => setTaskForm({ ...taskForm, deadline: e.target.value })} />
-              </div>
-            </div>
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label>Required Skills</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
-                {SKILL_OPTIONS.map(skill => (
-                  <button key={skill} type="button"
-                    onClick={() => setTaskForm(prev => ({
-                      ...prev,
-                      requiredSkills: prev.requiredSkills.includes(skill)
-                        ? prev.requiredSkills.filter(s => s !== skill)
-                        : [...prev.requiredSkills, skill]
-                    }))}
-                    style={{
-                      padding: '0.375rem 0.75rem', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
-                      border: taskForm.requiredSkills.includes(skill) ? '1.5px solid var(--primary)' : '1.5px solid var(--border)',
-                      background: taskForm.requiredSkills.includes(skill) ? 'rgba(99,102,241,0.15)' : 'transparent',
-                      color: taskForm.requiredSkills.includes(skill) ? 'var(--primary-light)' : 'var(--text-muted)'
-                    }}>{skill}</button>
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <button type="submit" className="btn btn-primary">Create Task</button>
-              <button type="button" className="btn btn-outline" onClick={() => setShowCreateTask(false)}>Cancel</button>
-            </div>
-          </form>
+          ))}
         </div>
-      )}
 
-      {/* Matching Results */}
-      {matches && (
-        <div className="glass-card animate-slide-up" style={{ marginBottom: '2rem', borderColor: 'rgba(16,185,129,0.3)' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem' }}>
-            <FiZap style={{ color: '#34d399', marginRight: '0.5rem' }} />
-            Top Matches for "{matches.task}" ({matches.matchCount} found)
-          </h3>
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
-            {matches.matches.map((m, i) => (
-              <div key={m.volunteerId} style={{
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                padding: '0.75rem 1rem', background: 'var(--bg-dark)', borderRadius: '10px',
-                border: i === 0 ? '1px solid rgba(16,185,129,0.3)' : '1px solid var(--border)'
-              }}>
+        {/* Create Task Form Details */}
+        {showCreateTask && (
+          <div className="bg-slate-900/80 backdrop-blur-2xl border border-cyan-500/30 rounded-3xl p-8 mb-12 animate-slide-up shadow-[0_0_40px_rgba(6,182,212,0.15)] relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-indigo-500"></div>
+            <h3 className="text-2xl font-bold mb-6 text-white flex items-center gap-3">
+              <span className="p-2 bg-cyan-500/20 rounded-lg text-cyan-400"><FiTarget /></span> Configure New Protocol
+            </h3>
+            
+            <form onSubmit={handleCreateTask} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <span style={{ fontWeight: 700, marginRight: '0.5rem' }}>#{i + 1}</span>
-                  <span style={{ fontWeight: 600 }}>{m.name}</span>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginLeft: '0.5rem' }}>
-                    {m.location?.city} • {m.availability}
-                  </span>
-                  <div style={{ marginTop: '0.25rem', display: 'flex', gap: '0.25rem' }}>
-                    {m.skills?.map(s => <span key={s} className="badge badge-assigned" style={{ fontSize: '0.65rem' }}>{s}</span>)}
-                  </div>
+                  <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide">Operation Title</label>
+                  <input className="w-full bg-slate-950/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-medium" 
+                    value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} required placeholder="E.g. Flood relief medical camp..." />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#34d399' }}>{(m.score * 100).toFixed(0)}%</div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      S:{m.breakdown.skill} L:{m.breakdown.location} A:{m.breakdown.availability}
+                <div>
+                  <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide">Threat Level / Urgency</label>
+                  <select className="w-full bg-slate-950/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none" 
+                    value={taskForm.urgency} onChange={(e) => setTaskForm({ ...taskForm, urgency: e.target.value })}>
+                    {['low', 'medium', 'high', 'critical'].map(u =>
+                      <option key={u} value={u}>{u.toUpperCase()}</option>)}
+                  </select>
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide">Tactical Objective (Description)</label>
+                <textarea className="w-full bg-slate-950/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all font-medium resize-none" 
+                  rows={2} value={taskForm.description} onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })} required placeholder="Provide clear instructions and expected outcomes..." />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide">Deployment Zone (City)</label>
+                  <select className="w-full bg-slate-950/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none" 
+                    value={taskForm.city} onChange={(e) => setTaskForm({ ...taskForm, city: e.target.value })}>
+                    {Object.keys(cityCoords).map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide">Absolute Deadline</label>
+                  <input type="date" className="w-full bg-slate-950/50 border border-slate-700 text-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:border-cyan-500 transition-all font-medium" 
+                    value={taskForm.deadline} onChange={(e) => setTaskForm({ ...taskForm, deadline: e.target.value })} />
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-bold text-slate-400 mb-3 uppercase tracking-wide">Required Personnel Skills</label>
+                <div className="flex flex-wrap gap-3">
+                  {SKILL_OPTIONS.map(skill => {
+                    const isSelected = taskForm.requiredSkills.includes(skill);
+                    return (
+                      <button key={skill} type="button"
+                        onClick={() => setTaskForm(prev => ({
+                          ...prev, requiredSkills: isSelected ? prev.requiredSkills.filter(s => s !== skill) : [...prev.requiredSkills, skill]
+                        }))}
+                        className={`px-4 py-2 rounded-xl text-sm font-bold transition-all border ${isSelected ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]' : 'bg-slate-950 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300'}`}>
+                        {isSelected && '✓ '} {skill.toUpperCase()}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+              
+              <div className="pt-4 flex gap-4 border-t border-white/5">
+                <button type="submit" className="px-8 py-3 rounded-xl bg-cyan-600 text-white font-bold hover:bg-cyan-500 shadow-lg shadow-cyan-900/50 transition-all">
+                  Initialize Mission
+                </button>
+                <button type="button" onClick={() => setShowCreateTask(false)} className="px-8 py-3 rounded-xl bg-slate-800 text-slate-300 font-bold hover:bg-slate-700 transition-all">
+                  Abort
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* AI Matching Intelligence */}
+        {matches && (
+          <div className="bg-slate-900/90 backdrop-blur-2xl border-2 border-emerald-500/50 rounded-3xl p-8 mb-12 animate-slide-up shadow-[0_0_50px_rgba(16,185,129,0.15)] relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px]"></div>
+            
+            <div className="flex justify-between items-start mb-6 relative z-10">
+              <div>
+                <h3 className="text-2xl font-black text-white flex items-center gap-3">
+                  <FiZap className="text-emerald-400 animate-pulse" /> Neural Matching Results
+                </h3>
+                <p className="text-emerald-400/80 font-medium mt-1">Analyzing vector parameters for task: "{matches.task}"</p>
+              </div>
+              <button onClick={() => { setMatches(null); setMatchingTaskId(null); }} className="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition-all">
+                <FiX className="text-xl" />
+              </button>
+            </div>
+            
+            <div className="grid gap-4 relative z-10">
+              {matches.matches.map((m, i) => (
+                <div key={m.volunteerId} className={`flex flex-col md:flex-row justify-between md:items-center gap-6 p-6 rounded-2xl border ${i === 0 ? 'bg-emerald-500/10 border-emerald-500/40 relative overflow-hidden' : 'bg-slate-950/50 border-slate-800'}`}>
+                  {i === 0 && <div className="absolute top-0 right-0 px-3 py-1 bg-emerald-500 text-xs font-bold text-white rounded-bl-xl">TOP MATCH</div>}
+                  
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black ${i === 0 ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}`}>#{i + 1}</span>
+                      <span className="text-xl font-bold text-white">{m.name}</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-4 text-sm text-slate-400 mb-3 ml-11">
+                      <span className="flex items-center gap-1"><FiMapPin className="text-emerald-500" /> {m.location?.city}</span>
+                      <span className="flex items-center gap-1"><FiClock className="text-indigo-400" /> {m.availability}</span>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2 ml-11">
+                      {m.skills?.map(s => <span key={s} className="px-2 py-1 bg-slate-800 border border-slate-700 rounded-md text-xs font-bold text-slate-300 uppercase">{s}</span>)}
                     </div>
                   </div>
-                  <button onClick={() => handleAssign(matchingTaskId, m.volunteerId)} className="btn btn-sm btn-success">
-                    Assign
-                  </button>
+                  
+                  <div className="flex items-center gap-6 md:border-l md:border-white/10 md:pl-6">
+                    <div className="text-right">
+                      <div className="text-4xl font-black text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">{(m.score * 100).toFixed(0)}%</div>
+                      <div className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest mt-1">
+                        S:{(m.breakdown.skill*100).toFixed(0)} L:{(m.breakdown.location*100).toFixed(0)} A:{(m.breakdown.availability*100).toFixed(0)}
+                      </div>
+                    </div>
+                    <button onClick={() => handleAssign(matchingTaskId, m.volunteerId)} className="h-14 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all uppercase tracking-wide text-sm flex items-center gap-2">
+                       Deploy <FiCheck />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              
+              {matches.matches.length === 0 && (
+                <div className="p-8 text-center text-slate-400 border border-dashed border-slate-700 rounded-2xl">
+                  No suitable personnel found in proximity with required vector parameters.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Task Dashboard Grid */}
+        <div className="flex items-center gap-3 mb-6">
+          <h2 className="text-2xl font-bold text-white">Active Logs</h2>
+          <div className="h-px flex-1 bg-gradient-to-r from-slate-700 to-transparent"></div>
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {tasks.map((task, i) => {
+            const uConfig = urgencyConfig[task.urgency] || urgencyConfig.low;
+            return (
+              <div key={task._id} className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-2xl p-6 flex flex-col h-full hover:border-cyan-500/30 transition-colors animate-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
+                <div className="flex justify-between items-start mb-4 gap-4">
+                  <h4 className="font-bold text-lg text-white leading-tight flex-1">{task.title}</h4>
+                  <span className={`px-2 py-1 rounded border text-[0.65rem] font-black uppercase tracking-wider ${uConfig.bg} ${uConfig.text} ${uConfig.border}`}>
+                    {task.urgency}
+                  </span>
+                </div>
+                
+                <p className="text-slate-400 text-sm mb-6 flex-1 line-clamp-3 leading-relaxed">
+                  {task.description}
+                </p>
+                
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {task.requiredSkills?.map(s => (
+                    <span key={s} className="px-2 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded-md text-xs font-bold uppercase">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+                
+                <div className="border-t border-white/5 pt-4 mt-auto">
+                  <div className="flex justify-between items-center">
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${task.status === 'open' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : task.status === 'assigned' ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'}`}>
+                      {task.status}
+                    </span>
+                    
+                    {task.status === 'open' && (
+                      <button onClick={() => handleMatch(task._id)} className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-cyan-600 text-white rounded-lg text-xs font-bold hover:-translate-y-0.5 shadow-lg shadow-cyan-900/50 transition-all flex items-center gap-2">
+                        <FiZap /> Run AI Match
+                      </button>
+                    )}
+                    
+                    {task.assignedVolunteer && (
+                      <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                        <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                        <span className="text-xs font-bold text-slate-300">{task.assignedVolunteer.name || 'Assigned'}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
-          <button onClick={() => { setMatches(null); setMatchingTaskId(null); }} className="btn btn-sm btn-outline" style={{ marginTop: '1rem' }}>
-            Close
-          </button>
+            )
+          })}
+          
+          {tasks.length === 0 && (
+             <div className="col-span-1 lg:col-span-2 xl:col-span-3 bg-slate-900/30 border border-dashed border-slate-700 rounded-3xl p-16 text-center">
+               <FiTarget className="text-4xl text-slate-600 mx-auto mb-4" />
+               <h3 className="text-xl font-bold text-slate-300 mb-2">No Active Missions</h3>
+               <p className="text-slate-500">Initialize a new mission task to begin operation coordination.</p>
+             </div>
+          )}
         </div>
-      )}
-
-      {/* Tasks List */}
-      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem' }}>Your Tasks</h3>
-      <div className="tasks-grid">
-        {tasks.map(task => (
-          <div key={task._id} className="glass-card animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <h4 style={{ fontWeight: 700, fontSize: '0.95rem' }}>{task.title}</h4>
-              <span className={`badge badge-${task.urgency}`}>{task.urgency}</span>
-            </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
-              {task.description?.slice(0, 100)}...
-            </p>
-            <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
-              {task.requiredSkills?.map(s => <span key={s} className="badge badge-assigned" style={{ fontSize: '0.65rem' }}>{s}</span>)}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className={`badge badge-${task.status}`}>{task.status}</span>
-              {task.status === 'open' && (
-                <button onClick={() => handleMatch(task._id)} className="btn btn-sm btn-accent">
-                  <FiZap /> Find Match
-                </button>
-              )}
-              {task.assignedVolunteer && (
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  → {task.assignedVolunteer.name || 'Assigned'}
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   );

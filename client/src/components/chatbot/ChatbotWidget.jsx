@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { FiMessageCircle, FiX, FiSend } from 'react-icons/fi';
+import { FiMessageCircle, FiX, FiSend, FiZap } from 'react-icons/fi';
 
 const RESPONSES = {
   greetings: {
@@ -75,125 +75,90 @@ const ChatbotWidget = () => {
 
   return (
     <>
-      {/* Toggle Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        style={{
-          position: 'fixed',
-          bottom: '1.5rem',
-          right: '1.5rem',
-          width: '56px',
-          height: '56px',
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #6366f1, #06b6d4)',
-          color: 'white',
-          border: 'none',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '1.5rem',
-          boxShadow: '0 4px 20px rgba(99,102,241,0.4)',
-          zIndex: 1000,
-          transition: 'transform 0.3s ease'
-        }}
-        onMouseEnter={(e) => e.target.style.transform = 'scale(1.1)'}
-        onMouseLeave={(e) => e.target.style.transform = 'scale(1)'}
-      >
-        {isOpen ? <FiX /> : <FiMessageCircle />}
-      </button>
-
-      {/* Chat Panel */}
-      {isOpen && (
-        <div style={{
-          position: 'fixed',
-          bottom: '5.5rem',
-          right: '1.5rem',
-          width: '380px',
-          height: '520px',
-          background: 'var(--bg-card)',
-          borderRadius: '16px',
-          border: '1px solid var(--glass-border)',
-          boxShadow: '0 16px 48px rgba(0,0,0,0.5)',
-          display: 'flex',
-          flexDirection: 'column',
-          zIndex: 1000,
-          overflow: 'hidden',
-          animation: 'fadeIn 0.3s ease'
-        }}>
-          {/* Header */}
-          <div style={{
-            padding: '1rem 1.25rem',
-            background: 'linear-gradient(135deg, rgba(99,102,241,0.2), rgba(6,182,212,0.2))',
-            borderBottom: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.75rem'
-          }}>
-            <div style={{
-              width: '36px', height: '36px', borderRadius: '50%',
-              background: 'linear-gradient(135deg, #6366f1, #06b6d4)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem'
-            }}>🤖</div>
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>VolunteerAI Assistant</div>
-              <div style={{ fontSize: '0.75rem', color: '#34d399' }}>● Online</div>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '1rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.75rem'
-          }}>
-            {messages.map((msg, i) => (
-              <div key={i} style={{
-                alignSelf: msg.from === 'user' ? 'flex-end' : 'flex-start',
-                maxWidth: '85%'
-              }}>
-                <div style={{
-                  padding: '0.75rem 1rem',
-                  borderRadius: msg.from === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-                  background: msg.from === 'user' 
-                    ? 'linear-gradient(135deg, #6366f1, #4f46e5)' 
-                    : 'var(--bg-dark)',
-                  border: msg.from === 'bot' ? '1px solid var(--border)' : 'none',
-                  fontSize: '0.85rem',
-                  lineHeight: 1.5,
-                  whiteSpace: 'pre-line'
-                }}>
-                  {msg.text}
+      <div className="fixed bottom-6 right-6 z-[1000] flex flex-col items-end gap-4">
+        {/* Chat Panel */}
+        {isOpen && (
+          <div className="w-[380px] h-[520px] bg-slate-900/95 backdrop-blur-3xl rounded-3xl border border-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_40px_rgba(99,102,241,0.15)] flex flex-col overflow-hidden animate-slide-up origin-bottom-right">
+            {/* Header */}
+            <div className="px-6 py-4 bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 border-b border-white/5 flex items-center justify-between relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-400/10 rounded-full blur-[40px]"></div>
+              
+              <div className="flex items-center gap-4 relative z-10">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-lg overflow-hidden relative group">
+                  <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                  <FiZap className="animate-pulse" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-white text-base leading-tight">VolunteerAI</h3>
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-400 mt-0.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Systems Online
+                  </div>
                 </div>
               </div>
-            ))}
-            <div ref={chatEndRef} />
-          </div>
 
-          {/* Input */}
-          <div style={{
-            padding: '0.75rem 1rem',
-            borderTop: '1px solid var(--border)',
-            display: 'flex',
-            gap: '0.5rem'
-          }}>
-            <input
-              className="input-field"
-              placeholder="Ask me anything..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              style={{ flex: 1, fontSize: '0.85rem', padding: '0.625rem' }}
-            />
-            <button onClick={handleSend} className="btn btn-primary btn-sm" style={{ padding: '0.625rem' }}>
-              <FiSend />
-            </button>
+              <button onClick={() => setIsOpen(false)} className="p-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all relative z-10 shrink-0">
+                <FiX />
+              </button>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+              {messages.map((msg, i) => (
+                <div key={i} className={`flex max-w-[85%] ${msg.from === 'user' ? 'self-end' : 'self-start'}`}>
+                  {msg.from === 'bot' && (
+                    <div className="shrink-0 w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center mr-2 mt-auto">
+                      <FiZap className="text-cyan-400 text-xs" />
+                    </div>
+                  )}
+                  
+                  <div className={`px-4 py-3 text-[0.9rem] leading-relaxed shadow-sm whitespace-pre-line ${
+                    msg.from === 'user' 
+                      ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white rounded-2xl rounded-br-sm' 
+                      : 'bg-slate-800 border border-slate-700 text-slate-200 rounded-2xl rounded-bl-sm'
+                  }`}>
+                    {msg.text}
+                  </div>
+                </div>
+              ))}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* Input */}
+            <div className="p-4 border-t border-white/5 bg-slate-900/50">
+              <div className="flex items-center gap-2 relative">
+                <input
+                  type="text"
+                  className="w-full bg-slate-800/80 border border-slate-700 rounded-xl pl-4 pr-12 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-sm font-medium"
+                  placeholder="Ask for assistance..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                />
+                <button 
+                  onClick={handleSend} 
+                  disabled={!input.trim()}
+                  className="absolute right-1.5 p-2 rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 disabled:opacity-50 disabled:bg-slate-700 disabled:text-slate-500 transition-all disabled:cursor-not-allowed shadow-[0_0_10px_rgba(6,182,212,0.3)]"
+                >
+                  <FiSend className={input.trim() ? "translate-x-[1px] translate-y-[-1px]" : ""} />
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* Toggle Button */}
+        {!isOpen && (
+          <button
+            onClick={() => setIsOpen(true)}
+            className="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-600 to-cyan-600 flex items-center justify-center text-white text-2xl shadow-[0_10px_30px_rgba(6,182,212,0.4)] hover:shadow-[0_10px_40px_rgba(6,182,212,0.6)] hover:-translate-y-1 transition-all group relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div className="absolute inset-0 animate-ping opacity-30 rounded-3xl bg-cyan-500 pointer-events-none"></div>
+            <FiMessageCircle className="relative z-10 group-hover:scale-110 transition-transform" />
+          </button>
+        )}
+      </div>
     </>
   );
 };
