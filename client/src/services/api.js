@@ -48,4 +48,8 @@ export const getNotifications = () => API.get('/notifications');
 export const markNotificationRead = (id) => API.put(`/notifications/${id}/read`);
 export const markAllRead = () => API.put('/notifications/read-all');
 
+// AI Services (Connecting directly to FastAPI backend)
+export const predictPriority = (data) => axios.post('http://localhost:8000/priority', data);
+export const extractSkills = (data) => axios.post('http://localhost:8000/extract-skills', data);
+
 export default API;

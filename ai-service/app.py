@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from typing import List, Optional
 from matching import match_volunteers_to_task
 from priority import predict_priority
+from skills_extractor import predict_skills
 
 app = FastAPI(title="VolunteerAI Service", version="1.0.0")
 
@@ -52,6 +53,10 @@ class PriorityRequest(BaseModel):
     requiredSkills: List[str] = []
     location: Location = Location()
 
+class SkillRequest(BaseModel):
+    title: str
+    description: str = ""
+
 
 @app.get("/health")
 def health():
@@ -71,7 +76,14 @@ def priority_endpoint(req: PriorityRequest):
     result = predict_priority(req.title, req.description, req.requiredSkills)
     return result
 
+@app.post("/extract-skills")
+def extract_skills_endpoint(req: SkillRequest):
+    """Predict required skills based on text context"""
+    text = f"{req.title} {req.description}"
+    skills = predict_skills(text)
+    return {"extractedSkills": skills}
+
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { getTasks, createTask, createNGO, getNGOs, matchTask, assignTask, getNGODashboard } from '../services/api';
-import { FiPlus, FiUsers, FiTarget, FiTrendingUp, FiCheck, FiZap, FiMapPin, FiClock, FiX } from 'react-icons/fi';
+import { getTasks, createTask, createNGO, getNGOs, matchTask, assignTask, getNGODashboard, predictPriority } from '../services/api';
+import { FiPlus, FiUsers, FiTarget, FiTrendingUp, FiCheck, FiZap, FiMapPin, FiClock, FiX, FiCpu } from 'react-icons/fi';
 
 const SKILL_OPTIONS = ['medical', 'teaching', 'logistics', 'cooking', 'counseling', 'driving', 'construction', 'tech', 'translation', 'first-aid'];
 
@@ -81,6 +81,29 @@ const NGODashboard = () => {
       loadData();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed');
+    }
+  };
+
+  const handleAutoDetectUrgency = async () => {
+    if (!taskForm.title && !taskForm.description) {
+      alert("Please enter a title and description first for the AI to analyze.");
+      return;
+    }
+    try {
+      const res = await predictPriority({
+        title: taskForm.title,
+        description: taskForm.description,
+        requiredSkills: taskForm.requiredSkills,
+        location: { city: taskForm.city }
+      });
+      const predicted = res.data.predictedUrgency;
+      if (predicted) {
+        setTaskForm({ ...taskForm, urgency: predicted });
+        alert(`AI detected urgency as: ${predicted.toUpperCase()} (Confidence: ${res.data.confidence * 100}%)`);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Failed to reach AI Service.");
     }
   };
 
@@ -217,7 +240,12 @@ const NGODashboard = () => {
                     value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} required placeholder="E.g. Flood relief medical camp..." />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide">Threat Level / Urgency</label>
+                  <label className="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wide flex justify-between items-center">
+                    <span>Threat Level / Urgency</span>
+                    <button type="button" onClick={handleAutoDetectUrgency} className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 bg-indigo-500/10 px-2 py-1 rounded-md border border-indigo-500/20 transition-all">
+                      <FiCpu /> Auto-Detect
+                    </button>
+                  </label>
                   <select className="w-full bg-slate-950/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 transition-all font-medium appearance-none" 
                     value={taskForm.urgency} onChange={(e) => setTaskForm({ ...taskForm, urgency: e.target.value })}>
                     {['low', 'medium', 'high', 'critical'].map(u =>
